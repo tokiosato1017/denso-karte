@@ -1,0 +1,22 @@
+{
+  "name": "電装カルテ",
+  "short_name": "電装カルテ",
+  "description": "自動車電装の初期診断チェックリスト。系統を選ぶと確認手順が順番に出ます。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EEF1F4",
+  "theme_color": "#161B21",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

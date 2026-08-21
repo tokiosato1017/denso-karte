@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="自動車電装の初期診断チェックリスト。系統を選ぶと確認手順が順番に出ます。">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#EEF1F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1115" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="電装カルテ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>電装カルテ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+/* ── 色は必ずトークンで持つ。ライト＝素の :root、ダークは media と data-theme の両方で上書き ── */
+:root{
+  /* 年配の方が現場で使う道具。標準を大きめに取り、さらに2段階まで上げられるようにする */
+  font-size:17px;
+  --ground:#EEF1F4;  --surface:#FFFFFF;  --surface-2:#F6F8FA;
+  --line:#D2DAE1;    --line-strong:#B5C0CB;
+  --ink:#10161C;     --muted:#434E5B;    --faint:#5C6874;
+  --accent:#9A6006;  --accent-bg:#FBEFD6; --accent-line:#E3C489;
+  --ok:#136B45;      --ok-bg:#E2F2E9;     --ok-line:#A8D6BF;
+  --ng:#A8221B;      --ng-bg:#FBE6E4;     --ng-line:#EBB2AC;
+  --shadow:0 1px 2px rgba(16,22,28,.06), 0 6px 20px rgba(16,22,28,.06);
+  --r:10px;
+  --fs-body:1.06rem;
+}
+:root[data-size="lg"]{font-size:20px}
+:root[data-size="xl"]{font-size:23px}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1115;  --surface:#161B21;  --surface-2:#1D242B;
+    --line:#2B333C;    --line-strong:#3D4752;
+    --ink:#E6ECF2;     --muted:#B2BDC8;    --faint:#9BA7B3;
+    --accent:#F0B443;  --accent-bg:#33280F; --accent-line:#6B5320;
+    --ok:#4FCB93;      --ok-bg:#122B1F;     --ok-line:#245740;
+    --ng:#F2857A;      --ng-bg:#331916;    --ng-line:#6B322C;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 22px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1115;  --surface:#161B21;  --surface-2:#1D242B;
+  --line:#2B333C;    --line-strong:#3D4752;
+  --ink:#E6ECF2;     --muted:#B2BDC8;    --faint:#9BA7B3;
+  --accent:#F0B443;  --accent-bg:#33280F; --accent-line:#6B5320;
+  --ok:#4FCB93;      --ok-bg:#122B1F;     --ok-line:#245740;
+  --ng:#F2857A;      --ng-bg:#331916;     --ng-line:#6B322C;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 22px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  font-size:var(--fs-body);
+  line-height:1.7;
+  -webkit-text-size-adjust:100%;
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* ── ヘッダ ── */
+.bar{
+  position:sticky;top:0;z-index:20;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:10px max(14px, env(safe-area-inset-left)) 10px max(14px, env(safe-area-inset-right));
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;min-width:0}
+.brand b{font-size:1.15rem;letter-spacing:.04em}
+.brand span{color:var(--faint);font-size:.85rem;letter-spacing:.04em}
+.bolt{
+  display:inline-block;width:8px;height:20px;flex:none;
+  background:var(--accent);
+  clip-path:polygon(58% 0,0 58%,42% 58%,30% 100%,100% 40%,52% 40%);
+  transform:translateY(3px);
+}
+.ghost{
+  background:transparent;border:1px solid var(--line-strong);border-radius:var(--r);
+  padding:8px 14px;font-size:.95rem;cursor:pointer;min-height:2.7rem;
+}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── 車両メモ ── */
+.veh{
+  background:var(--surface);border-bottom:1px solid var(--line);
+  padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+}
+.veh label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--muted);letter-spacing:.02em}
+.veh input{
+  font:inherit;font-size:1rem;padding:9px 11px;min-height:2.9rem;
+  background:var(--surface-2);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--r);
+}
+.veh input:focus{border-color:var(--accent);outline:none}
+.veh .w-lg{width:min(240px,42vw)}
+.veh .w-sm{width:min(120px,26vw)}
+
+/* ── レイアウト ── */
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 80px}
+.layout{display:grid;gap:20px}
+@media (min-width:940px){
+  .layout{grid-template-columns:330px minmax(0,1fr);align-items:start}
+}
+
+/* ── 症状の選択 ── */
+.eyebrow{
+  font-size:.95rem;letter-spacing:.04em;color:var(--muted);
+  margin:0 0 10px;
+}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media (min-width:940px){.tiles{grid-template-columns:1fr;gap:8px}}
+.tile{
+  display:block;width:100%;text-align:left;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);
+  border-radius:var(--r);padding:12px 13px;min-height:76px;
+  transition:border-color .12s ease, transform .12s ease;
+}
+.tile:hover{border-left-color:var(--accent);transform:translateX(1px)}
+.tile[aria-current="true"]{border-color:var(--accent-line);border-left-color:var(--accent);background:var(--accent-bg)}
+.tile b{display:block;font-size:1.12rem;line-height:1.45}
+.tile small{display:block;color:var(--muted);font-size:.94rem;line-height:1.5;margin-top:3px}
+.tile .prog{
+  display:flex;align-items:center;gap:6px;margin-top:8px;
+  font-size:.86rem;color:var(--muted);
+}
+.prog i{
+  flex:1;height:4px;border-radius:99px;background:var(--line);overflow:hidden;position:relative;
+}
+.prog i::after{
+  content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);
+  background:var(--accent);border-radius:99px;
+}
+
+/* ── チェックリスト ── */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:16px 16px 14px;border-bottom:1px solid var(--line)}
+.panel-head h1{margin:0;font-size:1.35rem;line-height:1.4;text-wrap:balance}
+.panel-head p{margin:5px 0 0;color:var(--muted);font-size:1rem}
+.order-note{
+  margin:12px 0 0;display:inline-flex;align-items:center;gap:8px;
+  background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--accent);
+  border-radius:99px;padding:6px 14px;font-size:.92rem;
+}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.yt{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  background:var(--ink);color:var(--surface);border:1px solid var(--ink);
+  border-radius:var(--r);padding:11px 16px;min-height:3.1rem;font-size:1rem;
+  text-decoration:none;
+}
+.yt:hover{opacity:.88}
+.yt svg{flex:none}
+
+/* 手順 */
+.steps{list-style:none;margin:0;padding:0}
+.step{
+  display:grid;grid-template-columns:2.3rem minmax(0,1fr);gap:0 12px;
+  padding:17px 16px;border-top:1px solid var(--line);
+  border-left:7px solid transparent;
+}
+.steps>.step:first-child{border-top:none}
+.step .n{
+  font-size:.95rem;color:var(--muted);padding-top:4px;
+}
+.step .t{font-size:1.14rem;line-height:1.62}
+.step .d{color:var(--muted);font-size:.96rem;line-height:1.6;margin-top:4px}
+.step .v{
+  display:inline-block;margin-top:9px;font-size:.95rem;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:6px;
+  padding:2px 8px;color:var(--ink);
+}
+.step .v em{font-style:normal;color:var(--muted);margin-right:7px;font-size:.86rem}
+.acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;grid-column:2}
+.meas{grid-column:2;margin-top:10px}
+.meas[hidden]{display:none}
+.meas input{
+  width:100%;font:inherit;font-size:1.05rem;padding:10px 13px;min-height:3.2rem;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--line-strong);border-radius:var(--r);
+  font-family:"JetBrains Mono","BIZ UDPGothic","Hiragino Sans",monospace,sans-serif;
+}
+.meas input::placeholder{color:var(--faint);font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif}
+.meas input:focus{border-color:var(--accent);outline:none}
+.act{
+  flex:1 1 8rem;min-height:3.4rem;cursor:pointer;
+  background:var(--surface-2);border:2px solid var(--line-strong);border-radius:var(--r);
+  font-size:1.05rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .12s ease,border-color .12s ease;
+}
+@media (min-width:620px){.act{flex:0 0 10rem}}
+.act:hover{border-color:var(--faint)}
+.act .mk{width:1.2rem;height:1.2rem;flex:none;display:inline-block}
+.act[aria-pressed="true"][data-v="ok"]{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok);font-weight:700}
+.act[aria-pressed="true"][data-v="ng"]{background:var(--ng-bg);border-color:var(--ng-line);color:var(--ng);font-weight:700}
+.step[data-state="ok"]{border-left-color:var(--ok);background:linear-gradient(90deg,var(--ok-bg),transparent 34%)}
+.step[data-state="ng"]{border-left-color:var(--ng);background:linear-gradient(90deg,var(--ng-bg),transparent 34%)}
+
+/* メモとまとめ */
+.foot{padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.foot label{display:block;font-size:.9rem;letter-spacing:.02em;color:var(--muted);margin-bottom:7px}
+.foot textarea{
+  width:100%;min-height:96px;font:inherit;font-size:1.05rem;padding:11px 13px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);resize:vertical;
+}
+.foot textarea:focus{border-color:var(--accent);outline:none}
+.foot-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{
+  cursor:pointer;min-height:3.2rem;padding:0 20px;border-radius:var(--r);font-size:1rem;
+  background:var(--accent);border:1px solid var(--accent);color:#fff;font-weight:700;
+}
+:root[data-theme="dark"] .btn{color:#241A05}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#241A05}}
+.btn:hover{filter:brightness(1.06)}
+.btn.sub{background:transparent;color:var(--ink);border-color:var(--line-strong);font-weight:400}
+.btn.sub:hover{border-color:var(--accent);color:var(--accent);filter:none}
+
+.empty{
+  background:var(--surface);border:1px dashed var(--line-strong);border-radius:14px;
+  padding:40px 22px;text-align:center;color:var(--muted);
+}
+.empty b{display:block;color:var(--ink);font-size:1.25rem;margin-bottom:8px}
+
+.sizer{display:flex;align-items:center;gap:8px}
+.sizer span{font-size:.9rem;color:var(--muted)}
+.sizer .grp{display:flex;border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden}
+.sizer button{
+  background:var(--surface);border:none;cursor:pointer;
+  padding:0 12px;min-height:2.7rem;min-width:3rem;line-height:1;
+  border-left:1px solid var(--line);
+}
+.sizer button:first-child{border-left:none}
+.sizer button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700}
+:root[data-theme="dark"] .sizer button[aria-pressed="true"]{color:#241A05}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sizer button[aria-pressed="true"]{color:#241A05}}
+.sizer .s1{font-size:.9rem}
+.sizer .s2{font-size:1.1rem}
+.sizer .s3{font-size:1.35rem}
+
+.back{display:none;margin-bottom:14px;width:100%;justify-content:center;min-height:3.2rem;font-size:1.05rem}
+.note{
+  max-width:1180px;margin:26px auto 0;padding:0 14px;
+  color:var(--muted);font-size:.92rem;line-height:1.8;
+}
+.note b{color:var(--muted)}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);
+  background:var(--ink);color:var(--ground);padding:11px 20px;border-radius:99px;
+  font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:939px){
+  .layout[data-mode="detail"] .picker{display:none}
+  .layout[data-mode="pick"] .detail{display:none}
+  .layout[data-mode="detail"] .back{display:inline-flex}
+  .sizer span{display:none}
+}
+
+/* ── 印刷（顧客への説明シート） ── */
+#sheet{display:none}
+@media print{
+  .bar,.veh,.picker,.foot-actions,.note,.back,.toast,.head-actions{display:none !important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .wrap{padding:0;max-width:none}
+  .panel{border:none;box-shadow:none}
+  .step{break-inside:avoid;border-left-width:3px}
+  #sheet{display:block;margin-bottom:14px;border-bottom:2px solid #000;padding-bottom:8px}
+  #sheet h2{margin:0 0 4px;font-size:14pt}
+  #sheet p{margin:0;font-size:10pt}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="bolt" aria-hidden="true"></span><b>電装カルテ</b><span>初期診断チェック</span></div>
+  <div class="sizer">
+    <span>文字の大きさ</span>
+    <div class="grp" role="group" aria-label="文字の大きさ">
+      <button type="button" class="s1" data-size="" aria-pressed="true">標準</button>
+      <button type="button" class="s2" data-size="lg" aria-pressed="false">大</button>
+      <button type="button" class="s3" data-size="xl" aria-pressed="false">特大</button>
+    </div>
+  </div>
+</header>
+
+<div class="veh">
+  <label>車種・型式<input id="v-model" class="w-lg" type="text" placeholder="例: ハイゼット S331V" autocomplete="off"></label>
+  <label>初度登録<input id="v-year" class="w-sm" type="text" placeholder="例: H28" autocomplete="off"></label>
+  <label>ナンバー下4桁<input id="v-plate" class="w-sm mono" type="text" inputmode="numeric" placeholder="1234" autocomplete="off"></label>
+</div>
+
+<div class="wrap">
+  <div class="layout" id="layout" data-mode="pick">
+    <section class="picker" aria-label="症状を選ぶ">
+      <p class="eyebrow">系統を選ぶ</p>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="detail" aria-live="polite">
+      <button class="ghost back" id="back" type="button">← 系統を選び直す</button>
+      <div id="panel"></div>
+    </section>
+  </div>
+</div>
+
+<p class="note">
+  <b>手順の中身について:</b> 一般的な電装診断の流れで組んだ<b>叩き台</b>です。目安の数値は代表値で、車種・年式によって規定値は変わります。
+  実際の作業では整備要領書の規定値を優先してください。現場で「この順番は違う」「これが抜けている」があれば直します。
+</p>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   症状ごとの確認手順（叩き台）
+   t=手順 / d=補足 / v=目安の数値
+   ============================================================ */
+const SYMPTOMS = [
+{
+  id:"ac", no:"①", name:"エアコン系統", note:"冷えない・風が出ない",
+  yt:"車 エアコン 冷えない 点検 マグネットクラッチ ガス圧 リレー",
+  steps:[
+    {t:"風が出ないのか、冷えないのかを分ける", d:"風が出ないならブロア側、冷えないなら冷媒側。ここで半分決まる"},
+    {t:"A/Cヒューズ・コンプレッサーリレー・ブロアファンリレーの導通", d:"切れていないかだけでなく、容量が合っているかも見る"},
+    {t:"エアコンフィルターの詰まりを見る", d:"風量不足はこれだけで直ることがある"},
+    {t:"ブロアモーターの動作確認", d:"風量スイッチを各段で操作。作動音と印加電圧", u:"V"},
+    {t:"マグネットクラッチの作動確認", d:"ON/OFF時の作動音、印加電圧、ギャップ測定", v:"ギャップは代表値で 0.3〜0.6mm（規定値優先）", u:"mm / V"},
+    {t:"高低圧の圧力スイッチの導通・信号入力", d:"信号が来ていないとコンプレッサーが入らない"},
+    {t:"ゲージマニホールドで高圧・低圧を測る", d:"入れすぎでも冷えない", u:"MPa（高圧/低圧）"},
+    {t:"コンデンサーファン・電動ファンが回るか", d:"エアコンONで回るはず"},
+    {t:"エバポレーター温度センサー（サーミスタ）の抵抗値", d:"断線と規定値からのズレ。凍結の判断にも使う", u:"kΩ"},
+    {t:"吹き出し口の温度を測る", d:"外気温との差で判断する", u:"℃"}
+  ]
+},
+{
+  id:"power", no:"②", name:"電源・バッテリー系統", note:"かからない・すぐ上がる",
+  yt:"車 セルが回らない 暗電流 測定 バッテリー オルタネーター 点検",
+  steps:[
+    {t:"バッテリー単体点検", d:"端子電圧・CCA値・ターミナルの緩みと腐食", v:"12.4V 以上／CCAは規定値の70%以上", u:"V / CCA"},
+    {t:"クランキング中の電圧降下を見る", d:"回そうとしている間の落ち込み方", v:"9.6V 以上を保つか", u:"V"},
+    {t:"エンジンアース・ボディアースの締結", d:"錆と緩み。ここが原因のことは多い"},
+    {t:"スターター系統の点検", d:"S端子電圧、マグネットスイッチの作動、アース不良", u:"V（S端子）"},
+    {t:"メインヒューズ／ヒュージブルリンク", d:"目視では分かりにくいので導通で確認"},
+    {t:"充電系統（オルタネーター）の点検", d:"エンジン始動時の電圧とB端子電圧", v:"13.5〜14.5V", u:"V"},
+    {t:"暗電流（漏電）を測る", d:"キーOFF・全ドア閉。スリープに入るまで20〜30分待つ", v:"20〜50mA 以下", u:"mA"},
+    {t:"ヒューズを1本ずつ抜いて落ちる回路を特定する", d:"電流計を見ながら。後付け品（ドラレコ・ETC・セキュリティ）が定番"},
+    {t:"イモビライザーが認識しているか", d:"メーターのセキュリティ灯が点滅していないか"}
+  ]
+},
+{
+  id:"ecu", no:"③", name:"警告灯・電子制御系統", note:"DTC・CAN・ECU電源",
+  yt:"車 警告灯 故障コード 読み取り CAN通信 終端抵抗 60Ω 点検",
+  steps:[
+    {t:"どの警告灯か、いつ点くかを確認する", d:"赤＝すぐ止める／黄＝早めに点検。始動時か走行中か、条件も聞き取る"},
+    {t:"スキャンツールで DTC を読む", d:"消す前に必ず控える", u:"例: P0171"},
+    {t:"フリーズフレームデータを控える", d:"どんな条件で記録されたかが手掛かりになる"},
+    {t:"ECU電源／アースラインの点検", d:"各電源電圧と、アース線の抵抗値", v:"アース抵抗はほぼ 0Ω", u:"V / Ω"},
+    {t:"センサー電源電圧の確認", d:"5Vライン／12Vラインのショート・断線", v:"5V ライン 5V±0.25V が目安", u:"V"},
+    {t:"CAN通信ラインの導通・終端抵抗測定", d:"バッテリーを切った状態で CAN-H と CAN-L の間を測る", v:"約 60Ω（120Ωの終端2個の並列）", u:"Ω"},
+    {t:"関連センサーの値をデータモニタで見る", d:"実際の値がおかしいか、信号が来ていないか"},
+    {t:"消去して、再現するか確認する", d:"再現しないなら接触不良の可能性"}
+  ]
+},
+{
+  id:"body", no:"④", name:"灯火類・電装品", note:"ライト・PW・ドアロック・ナビ",
+  yt:"車 パワーウィンドウ 動かない ドアハーネス 断線 ヒューズ 点検",
+  steps:[
+    {t:"効かない範囲を切り分ける", d:"1か所だけか全部か。ライトなら片側か両側か。ここで電源側かスイッチ側かが決まる"},
+    {t:"該当回路の専用ヒューズを確認する", d:"切れていないか、容量が合っているか"},
+    {t:"作動スイッチ部の点検", d:"操作したときの入力電圧と出力電圧", u:"V（入力/出力）"},
+    {t:"アクチュエーター／モーターの単体点検", d:"直結で動くか。動くなら配線・スイッチ側", u:"A（作動電流）"},
+    {t:"ドアハーネス・可動部の断線", d:"蛇腹部分。ドアを開け閉めしながら操作すると症状が出ることがある"},
+    {t:"コネクタの焼け・変色・緑青", d:"H4カプラなど、電流の大きい所は焼けやすい"},
+    {t:"アース点の錆・緩み", d:"点くけど暗い、動くけど遅い、はここが多い"},
+    {t:"負荷の手前で電圧降下を測る", d:"配線の劣化を切り分ける", v:"バッテリー電圧－0.5V 以内", u:"V"}
+  ]
+}
+];
+
+/* ============================================================
+   保存（端末の中だけ。サーバーには何も送らない）
+   ============================================================ */
+const KEY = "denso-karte-v1";
+let state = { vehicle:{model:"",year:"",plate:""}, data:{}, size:"" };
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && typeof p === "object"){
+        state.vehicle = Object.assign(state.vehicle, p.vehicle || {});
+        state.data = p.data || {};
+        state.size = p.size || "";
+      }
+    }
+  }catch(e){ /* プライベートモード等では保存なしで動かす */ }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function rec(id){
+  if(!state.data[id]) state.data[id] = { steps:{}, vals:{}, memo:"" };
+  if(!state.data[id].vals) state.data[id].vals = {};   // 旧データを読んだとき用
+  return state.data[id];
+}
+
+/* ============================================================
+   描画
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const tiles = $("#tiles"), panel = $("#panel"), layout = $("#layout");
+let current = null;
+
+const ICON_OK = '<svg class="mk" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_NG = '<svg class="mk" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3l7.5 13.5h-15L10 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8.4v3.4M10 14.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_YT = '<svg width="20" height="14" viewBox="0 0 24 17" aria-hidden="true"><path d="M23.5 2.7A3 3 0 0021.4.6C19.6 0 12 0 12 0S4.4 0 2.6.6A3 3 0 00.5 2.7C0 4.5 0 8.5 0 8.5s0 4 .5 5.8a3 3 0 002.1 2.1c1.8.6 9.4.6 9.4.6s7.6 0 9.4-.6a3 3 0 002.1-2.1c.5-1.8.5-5.8.5-5.8s0-4-.5-5.8z" fill="currentColor"/><path d="M9.6 12.1l6.3-3.6-6.3-3.6v7.2z" fill="var(--surface)"/></svg>';
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function counts(id){
+  const r = state.data[id];
+  const total = SYMPTOMS.find(s => s.id === id).steps.length;
+  if(!r) return {done:0, ng:0, total};
+  const vals = Object.values(r.steps);
+  return { done: vals.filter(Boolean).length, ng: vals.filter(v => v === "ng").length, total };
+}
+
+function renderTiles(){
+  tiles.innerHTML = SYMPTOMS.map(s => {
+    const c = counts(s.id);
+    const pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+    const label = c.ng ? `異常 ${c.ng} 件` : (c.done ? `${c.done} / ${c.total}` : `${c.total} 項目`);
+    return `<button class="tile" type="button" data-id="${s.id}" aria-current="${current===s.id}">
+      <b>${esc((s.no ? s.no + " " : "") + s.name)}</b><small>${esc(s.note)}</small>
+      <span class="prog"><i style="--p:${pct}%"></i>${esc(label)}</span>
+    </button>`;
+  }).join("");
+}
+
+function renderPanel(){
+  if(!current){
+    panel.innerHTML = `<div class="empty"><b>系統を選んでください</b>選ぶと、確認する順番に手順が出ます。</div>`;
+    return;
+  }
+  const s = SYMPTOMS.find(x => x.id === current);
+  const r = rec(current);
+
+  const steps = s.steps.map((st, i) => {
+    const v = r.steps[i] || "";
+    return `<li class="step" data-state="${v}">
+      <span class="n mono">${String(i+1).padStart(2,"0")}</span>
+      <div>
+        <div class="t">${esc(st.t)}</div>
+        ${st.d ? `<div class="d">${esc(st.d)}</div>` : ""}
+        ${st.v ? `<span class="v mono"><em>目安</em>${esc(st.v)}</span>` : ""}
+      </div>
+      <div class="acts">
+        <button class="act" type="button" data-i="${i}" data-v="ok" aria-pressed="${v==="ok"}">${ICON_OK}確認OK</button>
+        <button class="act" type="button" data-i="${i}" data-v="ng" aria-pressed="${v==="ng"}">${ICON_NG}異常あり</button>
+      </div>
+      ${st.u ? `<div class="meas">
+        <input type="text" data-mi="${i}" value="${esc(r.vals[i] || "")}"
+               placeholder="測定した値を入れる　${esc(st.u)}" autocomplete="off">
+      </div>` : ""}
+    </li>`;
+  }).join("");
+
+  panel.innerHTML = `<div class="panel">
+    <div class="panel-head">
+      <h1>${esc((s.no ? s.no + " " : "") + s.name)}</h1>
+      <p>${esc(s.note)}</p>
+      <p class="order-note">上から順に見ていくと切り分けが早く済みます</p>
+      <div class="head-actions">
+        <a class="yt" id="yt" href="#" target="_blank" rel="noopener">${ICON_YT}YouTube で解説動画を探す</a>
+      </div>
+    </div>
+    <ul class="steps">${steps}</ul>
+    <div class="foot">
+      <label for="memo">全体のメモ（測定値は各項目の欄へ）</label>
+      <textarea id="memo" placeholder="例: 前回入庫時にも同じ症状。オーナーは短距離のみ使用。">${esc(r.memo || "")}</textarea>
+      <div class="foot-actions">
+        <button class="btn" type="button" id="copy">まとめをコピー</button>
+        <button class="btn sub" type="button" id="print">説明シートを印刷</button>
+        <button class="btn sub" type="button" id="clear">この系統をリセット</button>
+      </div>
+    </div>
+  </div>`;
+
+  $("#yt").href = ytURL(s);
+  $("#memo").addEventListener("input", e => { rec(current).memo = e.target.value; save(); });
+  panel.querySelectorAll(".act").forEach(b => b.addEventListener("click", onAct));
+  panel.querySelectorAll(".meas input").forEach(inp => {
+    inp.addEventListener("input", e => { rec(current).vals[e.target.dataset.mi] = e.target.value; save(); });
+  });
+  $("#copy").addEventListener("click", copySummary);
+  $("#print").addEventListener("click", doPrint);
+  bindClear();
+}
+
+function ytURL(s){
+  const model = (state.vehicle.model || "").trim();
+  const q = (model ? model + " " : "") + s.yt;
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+}
+
+function onAct(e){
+  const b = e.currentTarget, i = b.dataset.i, v = b.dataset.v;
+  const r = rec(current);
+  r.steps[i] = (r.steps[i] === v) ? "" : v;   // もう一度押すと取り消し
+  save();
+  const li = b.closest(".step");
+  li.dataset.state = r.steps[i] || "";
+  li.querySelectorAll(".act").forEach(x => x.setAttribute("aria-pressed", String(r.steps[i] === x.dataset.v)));
+  renderTiles();
+}
+
+function summary(){
+  const s = SYMPTOMS.find(x => x.id === current);
+  const r = rec(current);
+  const v = state.vehicle;
+  const veh = [v.model, v.year, v.plate ? "…" + v.plate : ""].filter(Boolean).join(" / ") || "（未記入）";
+  const ng = [], ok = [];
+  s.steps.forEach((st, i) => {
+    const mv = (r.vals[i] || "").trim();
+    const line = `${String(i+1).padStart(2,"0")}. ${st.t}`
+      + (mv ? `　→ ${mv}` : "")
+      + (st.v ? `（目安 ${st.v}）` : "");
+    if(r.steps[i] === "ng") ng.push(line);
+    else if(r.steps[i] === "ok") ok.push(line);
+  });
+  const d = new Date();
+  const date = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+  let out = `【電装カルテ】${date}\n車両: ${veh}\n症状: ${s.name}\n`;
+  out += `\n■ 異常あり (${ng.length})\n` + (ng.length ? ng.join("\n") : "（なし）");
+  out += `\n\n■ 確認OK (${ok.length})\n` + (ok.length ? ok.join("\n") : "（なし）");
+  if((r.memo || "").trim()) out += `\n\n■ メモ\n${r.memo.trim()}`;
+  return out;
+}
+
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._id);
+  toast._id = setTimeout(() => t.classList.remove("on"), 1900);
+}
+
+async function copySummary(){
+  const text = summary();
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("まとめをコピーしました");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("まとめをコピーしました"); }
+    catch(_){ toast("コピーできませんでした。長押しで選択してください"); }
+    ta.remove();
+  }
+}
+
+function doPrint(){
+  const s = SYMPTOMS.find(x => x.id === current);
+  const v = state.vehicle;
+  const veh = [v.model, v.year, v.plate ? "ナンバー下4桁 " + v.plate : ""].filter(Boolean).join(" / ") || "";
+  const d = new Date();
+  let sheet = document.getElementById("sheet");
+  if(!sheet){
+    sheet = document.createElement("div");
+    sheet.id = "sheet";
+    document.querySelector(".wrap").prepend(sheet);
+  }
+  sheet.innerHTML = `<h2>点検内容のご説明 — ${esc(s.name)}</h2>
+    <p>${esc(veh)}　／　${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日</p>`;
+  window.print();
+}
+
+/* ============================================================
+   起動
+   ============================================================ */
+function selectSymptom(id){
+  current = id;
+  layout.dataset.mode = "detail";
+  renderTiles(); renderPanel();
+  if(window.matchMedia("(max-width:939px)").matches) window.scrollTo({top:0, behavior:"instant"});
+}
+
+load();
+applySize();
+
+["model","year","plate"].forEach(k => {
+  const el = document.getElementById("v-" + k);
+  el.value = state.vehicle[k] || "";
+  el.addEventListener("input", () => {
+    state.vehicle[k] = el.value; save();
+    const a = document.getElementById("yt");
+    if(a && current) a.href = ytURL(SYMPTOMS.find(x => x.id === current));
+  });
+});
+
+tiles.addEventListener("click", e => {
+  const b = e.target.closest(".tile");
+  if(b) selectSymptom(b.dataset.id);
+});
+
+document.getElementById("back").addEventListener("click", () => {
+  layout.dataset.mode = "pick";
+  current = null;
+  renderTiles(); renderPanel();
+});
+
+// 文字の大きさ。その場で変えられて、次に開いたときも覚えている
+function applySize(){
+  const v = state.size || "";
+  if(v) document.documentElement.setAttribute("data-size", v);
+  else document.documentElement.removeAttribute("data-size");
+  document.querySelectorAll(".sizer button").forEach(b => {
+    b.setAttribute("aria-pressed", String((b.dataset.size || "") === v));
+  });
+}
+document.querySelectorAll(".sizer button").forEach(b => {
+  b.addEventListener("click", () => { state.size = b.dataset.size || ""; save(); applySize(); });
+});
+
+// リセットは2度押しで確定させる。confirm() は埋め込み先によっては出ないため
+let armTimer = null;
+function bindClear(){
+  const btn = document.getElementById("clear");
+  if(!btn) return;
+  clearTimeout(armTimer);
+  let armed = false;
+  btn.addEventListener("click", () => {
+    if(!armed){
+      armed = true;
+      btn.textContent = "もう一度押すと消えます";
+      btn.style.borderColor = "var(--ng)";
+      btn.style.color = "var(--ng)";
+      armTimer = setTimeout(() => {
+        armed = false;
+        btn.textContent = "この系統をリセット";
+        btn.style.borderColor = ""; btn.style.color = "";
+      }, 4000);
+      return;
+    }
+    delete state.data[current];
+    save(); renderTiles(); renderPanel();
+    toast("リセットしました");
+  });
+}
+
+renderTiles();
+renderPanel();
+</script>
+</body>
+</html>
