@@ -173,6 +173,17 @@ button{font:inherit;color:inherit}
 .vids .yt span{flex:1;min-width:0}
 .vids .yt.sub{background:transparent;color:var(--ink);border-color:var(--line-strong)}
 .vids .yt.sub:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+.vids hr{border:none;border-top:1px solid var(--line);margin:16px 0 13px}
+.vids .ref{
+  display:flex;width:100%;align-items:center;gap:10px;text-decoration:none;
+  background:var(--surface);color:var(--ink);
+  border:2px solid var(--accent-line);border-radius:var(--r);
+  padding:11px 16px;min-height:3.4rem;font-size:1rem;
+}
+.vids .ref:hover{border-color:var(--accent);background:var(--accent-bg)}
+.vids .ref b{display:block;line-height:1.4}
+.vids .ref small{display:block;color:var(--muted);font-size:.88rem;line-height:1.45}
+.vids .ref svg{flex:none;color:var(--accent)}
 
 /* 手順 */
 .steps{list-style:none;margin:0;padding:0}
@@ -340,6 +351,11 @@ button{font:inherit;color:inherit}
    症状ごとの確認手順（叩き台）
    t=手順 / d=補足 / v=目安の数値
    ============================================================ */
+// 車種ごとの点検基準値・整備要領書はここにある。**アプリ側に写して持つことはできない**
+// （FAINESの規定で複製が禁止されており、著作権は各自動車メーカーに帰属する）。
+// アプリが持つのは「一般則の手順」と「自店で測った値」だけにして、規定値は毎回ここを見る。
+const FAINES = "https://faines.jaspa.or.jp/";
+
 const SYMPTOMS = [
 {
   id:"ac", no:"①", name:"エアコン系統", note:"冷えない・風が出ない",
@@ -474,6 +490,7 @@ let current = null;
 
 const ICON_OK = '<svg class="mk" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_NG = '<svg class="mk" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3l7.5 13.5h-15L10 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8.4v3.4M10 14.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_DOC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h8l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M14 3v4h4M8.5 12.5h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 const ICON_YT = '<svg width="20" height="14" viewBox="0 0 24 17" aria-hidden="true"><path d="M23.5 2.7A3 3 0 0021.4.6C19.6 0 12 0 12 0S4.4 0 2.6.6A3 3 0 00.5 2.7C0 4.5 0 8.5 0 8.5s0 4 .5 5.8a3 3 0 002.1 2.1c1.8.6 9.4.6 9.4.6s7.6 0 9.4-.6a3 3 0 002.1-2.1c.5-1.8.5-5.8.5-5.8s0-4-.5-5.8z" fill="currentColor"/><path d="M9.6 12.1l6.3-3.6-6.3-3.6v7.2z" fill="var(--surface)"/></svg>';
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -572,7 +589,7 @@ function renderVideos(){
   const ng = [];
   sym.steps.forEach((st, i) => { if(r.steps[i] === "ng") ng.push(st); });
 
-  let html = '<h2>解説動画をさがす</h2>';
+  let html = '<h2>調べる</h2>';
   if(ng.length){
     html += '<p>「異常あり」を付けた ' + ng.length + ' 件です。調べたいものを押してください。</p>'
       + ng.map(st => '<a class="yt" target="_blank" rel="noopener" href="'
@@ -584,6 +601,10 @@ function renderVideos(){
       + esc(ytURL(sym.yt)) + '">' + ICON_YT
       + '<span>' + esc(sym.name) + ' ぜんぶで探す</span></a>';
   }
+  // 車種ごとの正確な規定値はFAINESにある。アプリ側では持たない（複製が禁止されているため）
+  html += '<hr><a class="ref" href="' + FAINES + '" target="_blank" rel="noopener">'
+    + ICON_DOC + '<span><b>FAINESで規定値を確認</b>'
+    + '<small>この車種の整備要領書・点検基準値・回路図</small></span></a>';
   box.innerHTML = html;
 }
 
