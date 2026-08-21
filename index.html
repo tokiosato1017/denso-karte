@@ -164,6 +164,16 @@ button{font:inherit;color:inherit}
 .yt:hover{opacity:.88}
 .yt svg{flex:none}
 
+/* 解説動画。異常のあった項目だけを並べる */
+.vids{padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.vids h2{margin:0;font-size:1.15rem;line-height:1.4}
+.vids p{margin:5px 0 13px;color:var(--muted);font-size:.95rem;line-height:1.6}
+.vids .yt{display:flex;width:100%;justify-content:flex-start;text-align:left;margin-bottom:9px}
+.vids .yt:last-child{margin-bottom:0}
+.vids .yt span{flex:1;min-width:0}
+.vids .yt.sub{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.vids .yt.sub:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+
 /* 手順 */
 .steps{list-style:none;margin:0;padding:0}
 .step{
@@ -272,7 +282,7 @@ button{font:inherit;color:inherit}
 /* ── 印刷（顧客への説明シート） ── */
 #sheet{display:none}
 @media print{
-  .bar,.veh,.picker,.foot-actions,.note,.back,.toast,.head-actions{display:none !important}
+  .bar,.veh,.picker,.foot-actions,.note,.back,.toast,.head-actions,.vids{display:none !important}
   body{background:#fff;color:#000;font-size:11pt}
   .wrap{padding:0;max-width:none}
   .panel{border:none;box-shadow:none}
@@ -335,59 +345,94 @@ const SYMPTOMS = [
   id:"ac", no:"①", name:"エアコン系統", note:"冷えない・風が出ない",
   yt:"車 エアコン 冷えない 点検 マグネットクラッチ ガス圧 リレー",
   steps:[
-    {t:"風が出ないのか、冷えないのかを分ける", d:"風が出ないならブロア側、冷えないなら冷媒側。ここで半分決まる"},
-    {t:"A/Cヒューズ・コンプレッサーリレー・ブロアファンリレーの導通", d:"切れていないかだけでなく、容量が合っているかも見る"},
-    {t:"エアコンフィルターの詰まりを見る", d:"風量不足はこれだけで直ることがある"},
-    {t:"ブロアモーターの動作確認", d:"風量スイッチを各段で操作。作動音と印加電圧", u:"V"},
-    {t:"マグネットクラッチの作動確認", d:"ON/OFF時の作動音、印加電圧、ギャップ測定", v:"ギャップは代表値で 0.3〜0.6mm（規定値優先）", u:"mm / V"},
-    {t:"高低圧の圧力スイッチの導通・信号入力", d:"信号が来ていないとコンプレッサーが入らない"},
-    {t:"ゲージマニホールドで高圧・低圧を測る", d:"入れすぎでも冷えない", u:"MPa（高圧/低圧）"},
-    {t:"コンデンサーファン・電動ファンが回るか", d:"エアコンONで回るはず"},
-    {t:"エバポレーター温度センサー（サーミスタ）の抵抗値", d:"断線と規定値からのズレ。凍結の判断にも使う", u:"kΩ"},
-    {t:"吹き出し口の温度を測る", d:"外気温との差で判断する", u:"℃"}
+    {t:"風が出ないのか、冷えないのかを分ける", d:"風が出ないならブロア側、冷えないなら冷媒側。ここで半分決まる",
+     q:"カーエアコン 風が出ない 冷えない 切り分け"},
+    {t:"A/Cヒューズ・コンプレッサーリレー・ブロアファンリレーの導通", d:"切れていないかだけでなく、容量が合っているかも見る",
+     q:"カーエアコン リレー ヒューズ 点検 導通"},
+    {t:"エアコンフィルターの詰まりを見る", d:"風量不足はこれだけで直ることがある",
+     q:"エアコンフィルター 交換 風量 弱い"},
+    {t:"ブロアモーターの動作確認", d:"風量スイッチを各段で操作。作動音と印加電圧", u:"V",
+     q:"ブロアモーター 点検 交換 風が出ない"},
+    {t:"マグネットクラッチの作動確認", d:"ON/OFF時の作動音、印加電圧、ギャップ測定", v:"ギャップは代表値で 0.3〜0.6mm（規定値優先）", u:"mm / V",
+     q:"マグネットクラッチ 作動しない 点検 ギャップ調整"},
+    {t:"高低圧の圧力スイッチの導通・信号入力", d:"信号が来ていないとコンプレッサーが入らない",
+     q:"カーエアコン 圧力スイッチ 点検 導通"},
+    {t:"ゲージマニホールドで高圧・低圧を測る", d:"入れすぎでも冷えない", u:"MPa（高圧/低圧）",
+     q:"カーエアコン ゲージマニホールド 圧力 見方"},
+    {t:"コンデンサーファン・電動ファンが回るか", d:"エアコンONで回るはず",
+     q:"電動ファン 回らない 点検 エアコン"},
+    {t:"エバポレーター温度センサー（サーミスタ）の抵抗値", d:"断線と規定値からのズレ。凍結の判断にも使う", u:"kΩ",
+     q:"エバポレーターセンサー サーミスタ 抵抗値 点検"},
+    {t:"吹き出し口の温度を測る", d:"外気温との差で判断する", u:"℃",
+     q:"カーエアコン 吹き出し口 温度 測定 基準"}
   ]
 },
 {
   id:"power", no:"②", name:"電源・バッテリー系統", note:"かからない・すぐ上がる",
-  yt:"車 セルが回らない 暗電流 測定 バッテリー オルタネーター 点検",
+  yt:"車 セルが回らない 暗電流 点検 バッテリー オルタネーター",
   steps:[
-    {t:"バッテリー単体点検", d:"端子電圧・CCA値・ターミナルの緩みと腐食", v:"12.4V 以上／CCAは規定値の70%以上", u:"V / CCA"},
-    {t:"クランキング中の電圧降下を見る", d:"回そうとしている間の落ち込み方", v:"9.6V 以上を保つか", u:"V"},
-    {t:"エンジンアース・ボディアースの締結", d:"錆と緩み。ここが原因のことは多い"},
-    {t:"スターター系統の点検", d:"S端子電圧、マグネットスイッチの作動、アース不良", u:"V（S端子）"},
-    {t:"メインヒューズ／ヒュージブルリンク", d:"目視では分かりにくいので導通で確認"},
-    {t:"充電系統（オルタネーター）の点検", d:"エンジン始動時の電圧とB端子電圧", v:"13.5〜14.5V", u:"V"},
-    {t:"暗電流（漏電）を測る", d:"キーOFF・全ドア閉。スリープに入るまで20〜30分待つ", v:"20〜50mA 以下", u:"mA"},
-    {t:"ヒューズを1本ずつ抜いて落ちる回路を特定する", d:"電流計を見ながら。後付け品（ドラレコ・ETC・セキュリティ）が定番"},
-    {t:"イモビライザーが認識しているか", d:"メーターのセキュリティ灯が点滅していないか"}
+    {t:"バッテリー単体点検", d:"端子電圧・CCA値・ターミナルの緩みと腐食", v:"12.4V 以上／CCAは規定値の70%以上", u:"V / CCA",
+     q:"バッテリー 点検 電圧 CCA 測定 判定"},
+    {t:"クランキング中の電圧降下を見る", d:"回そうとしている間の落ち込み方", v:"9.6V 以上を保つか", u:"V",
+     q:"クランキング 電圧降下 測定 バッテリー 判定"},
+    {t:"エンジンアース・ボディアースの締結", d:"錆と緩み。ここが原因のことは多い",
+     q:"アース不良 点検 エンジンアース 車 電装"},
+    {t:"スターター系統の点検", d:"S端子電圧、マグネットスイッチの作動、アース不良", u:"V（S端子）",
+     q:"セルモーター 点検 S端子 マグネットスイッチ"},
+    {t:"メインヒューズ／ヒュージブルリンク", d:"目視では分かりにくいので導通で確認",
+     q:"ヒュージブルリンク 点検 溶断 車"},
+    {t:"充電系統（オルタネーター）の点検", d:"エンジン始動時の電圧とB端子電圧", v:"13.5〜14.5V", u:"V",
+     q:"オルタネーター 点検 発電電圧 B端子 充電不良"},
+    {t:"暗電流（漏電）を測る", d:"キーOFF・全ドア閉。スリープに入るまで20〜30分待つ", v:"20〜50mA 以下", u:"mA",
+     q:"暗電流 測定 方法 車 バッテリー上がり"},
+    {t:"ヒューズを1本ずつ抜いて落ちる回路を特定する", d:"電流計を見ながら。後付け品（ドラレコ・ETC・セキュリティ）が定番",
+     q:"暗電流 ヒューズ 抜いて 特定 方法"},
+    {t:"イモビライザーが認識しているか", d:"メーターのセキュリティ灯が点滅していないか",
+     q:"イモビライザー 認識しない セキュリティランプ 点滅"}
   ]
 },
 {
   id:"ecu", no:"③", name:"警告灯・電子制御系統", note:"DTC・CAN・ECU電源",
-  yt:"車 警告灯 故障コード 読み取り CAN通信 終端抵抗 60Ω 点検",
+  yt:"車 警告灯 故障コード 読み取り CAN通信 終端抵抗 点検",
   steps:[
-    {t:"どの警告灯か、いつ点くかを確認する", d:"赤＝すぐ止める／黄＝早めに点検。始動時か走行中か、条件も聞き取る"},
-    {t:"スキャンツールで DTC を読む", d:"消す前に必ず控える", u:"例: P0171"},
-    {t:"フリーズフレームデータを控える", d:"どんな条件で記録されたかが手掛かりになる"},
-    {t:"ECU電源／アースラインの点検", d:"各電源電圧と、アース線の抵抗値", v:"アース抵抗はほぼ 0Ω", u:"V / Ω"},
-    {t:"センサー電源電圧の確認", d:"5Vライン／12Vラインのショート・断線", v:"5V ライン 5V±0.25V が目安", u:"V"},
-    {t:"CAN通信ラインの導通・終端抵抗測定", d:"バッテリーを切った状態で CAN-H と CAN-L の間を測る", v:"約 60Ω（120Ωの終端2個の並列）", u:"Ω"},
-    {t:"関連センサーの値をデータモニタで見る", d:"実際の値がおかしいか、信号が来ていないか"},
-    {t:"消去して、再現するか確認する", d:"再現しないなら接触不良の可能性"}
+    {t:"どの警告灯か、いつ点くかを確認する", d:"赤＝すぐ止める／黄＝早めに点検。始動時か走行中か、条件も聞き取る",
+     q:"車 警告灯 種類 意味 一覧"},
+    {t:"スキャンツールで DTC を読む", d:"消す前に必ず控える", u:"例: P0171",
+     q:"故障コード 読み取り 診断機 使い方"},
+    {t:"フリーズフレームデータを控える", d:"どんな条件で記録されたかが手掛かりになる",
+     q:"フリーズフレームデータ 見方 診断"},
+    {t:"ECU電源／アースラインの点検", d:"各電源電圧と、アース線の抵抗値", v:"アース抵抗はほぼ 0Ω", u:"V / Ω",
+     q:"ECU 電源 アース 点検 電圧 抵抗"},
+    {t:"センサー電源電圧の確認", d:"5Vライン／12Vラインのショート・断線", v:"5V ライン 5V±0.25V が目安", u:"V",
+     q:"センサー電源 5V 点検 ショート 断線"},
+    {t:"CAN通信ラインの導通・終端抵抗測定", d:"バッテリーを切った状態で CAN-H と CAN-L の間を測る", v:"約 60Ω（120Ωの終端2個の並列）", u:"Ω",
+     q:"CAN通信 終端抵抗 60Ω 測定 点検"},
+    {t:"関連センサーの値をデータモニタで見る", d:"実際の値がおかしいか、信号が来ていないか",
+     q:"データモニタ 見方 センサー 値 診断"},
+    {t:"消去して、再現するか確認する", d:"再現しないなら接触不良の可能性",
+     q:"故障コード 消去 再現性 確認 診断"}
   ]
 },
 {
   id:"body", no:"④", name:"灯火類・電装品", note:"ライト・PW・ドアロック・ナビ",
-  yt:"車 パワーウィンドウ 動かない ドアハーネス 断線 ヒューズ 点検",
+  yt:"車 電装品 動かない ドアハーネス 断線 ヒューズ 点検",
   steps:[
-    {t:"効かない範囲を切り分ける", d:"1か所だけか全部か。ライトなら片側か両側か。ここで電源側かスイッチ側かが決まる"},
-    {t:"該当回路の専用ヒューズを確認する", d:"切れていないか、容量が合っているか"},
-    {t:"作動スイッチ部の点検", d:"操作したときの入力電圧と出力電圧", u:"V（入力/出力）"},
-    {t:"アクチュエーター／モーターの単体点検", d:"直結で動くか。動くなら配線・スイッチ側", u:"A（作動電流）"},
-    {t:"ドアハーネス・可動部の断線", d:"蛇腹部分。ドアを開け閉めしながら操作すると症状が出ることがある"},
-    {t:"コネクタの焼け・変色・緑青", d:"H4カプラなど、電流の大きい所は焼けやすい"},
-    {t:"アース点の錆・緩み", d:"点くけど暗い、動くけど遅い、はここが多い"},
-    {t:"負荷の手前で電圧降下を測る", d:"配線の劣化を切り分ける", v:"バッテリー電圧－0.5V 以内", u:"V"}
+    {t:"効かない範囲を切り分ける", d:"1か所だけか全部か。ライトなら片側か両側か。ここで電源側かスイッチ側かが決まる",
+     q:"車 電装品 動かない 切り分け 点検 手順"},
+    {t:"該当回路の専用ヒューズを確認する", d:"切れていないか、容量が合っているか",
+     q:"車 ヒューズ 点検 交換 容量 選び方"},
+    {t:"作動スイッチ部の点検", d:"操作したときの入力電圧と出力電圧", u:"V（入力/出力）",
+     q:"スイッチ 導通 点検 電圧 車 電装"},
+    {t:"アクチュエーター／モーターの単体点検", d:"直結で動くか。動くなら配線・スイッチ側", u:"A（作動電流）",
+     q:"モーター 単体点検 直結 作動電流 測定"},
+    {t:"ドアハーネス・可動部の断線", d:"蛇腹部分。ドアを開け閉めしながら操作すると症状が出ることがある",
+     q:"ドアハーネス 断線 修理 蛇腹 パワーウィンドウ"},
+    {t:"コネクタの焼け・変色・緑青", d:"H4カプラなど、電流の大きい所は焼けやすい",
+     q:"カプラー 焼け 溶け 修理 H4 補修"},
+    {t:"アース点の錆・緩み", d:"点くけど暗い、動くけど遅い、はここが多い",
+     q:"アースポイント 錆 点検 電装 不調"},
+    {t:"負荷の手前で電圧降下を測る", d:"配線の劣化を切り分ける", v:"バッテリー電圧－0.5V 以内", u:"V",
+     q:"電圧降下 測定 方法 配線 車"}
   ]
 }
 ];
@@ -486,11 +531,9 @@ function renderPanel(){
       <h1>${esc((s.no ? s.no + " " : "") + s.name)}</h1>
       <p>${esc(s.note)}</p>
       <p class="order-note">上から順に見ていくと切り分けが早く済みます</p>
-      <div class="head-actions">
-        <a class="yt" id="yt" href="#" target="_blank" rel="noopener">${ICON_YT}YouTube で解説動画を探す</a>
-      </div>
     </div>
     <ul class="steps">${steps}</ul>
+    <section class="vids" id="vids"></section>
     <div class="foot">
       <label for="memo">全体のメモ（測定値は各項目の欄へ）</label>
       <textarea id="memo" placeholder="例: 前回入庫時にも同じ症状。オーナーは短距離のみ使用。">${esc(r.memo || "")}</textarea>
@@ -502,7 +545,6 @@ function renderPanel(){
     </div>
   </div>`;
 
-  $("#yt").href = ytURL(s);
   $("#memo").addEventListener("input", e => { rec(current).memo = e.target.value; save(); });
   panel.querySelectorAll(".act").forEach(b => b.addEventListener("click", onAct));
   panel.querySelectorAll(".meas input").forEach(inp => {
@@ -511,12 +553,38 @@ function renderPanel(){
   $("#copy").addEventListener("click", copySummary);
   $("#print").addEventListener("click", doPrint);
   bindClear();
+  renderVideos();
 }
 
-function ytURL(s){
+function ytURL(kw){
   const model = (state.vehicle.model || "").trim();
-  const q = (model ? model + " " : "") + s.yt;
-  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  return "https://www.youtube.com/results?search_query="
+    + encodeURIComponent((model ? model + " " : "") + kw);
+}
+
+/* 異常のあった項目だけ、その項目の解説動画を探せるようにする。
+   系統ぜんぶで探すと候補が散らばって役に立たない。 */
+function renderVideos(){
+  const box = document.getElementById("vids");
+  if(!box || !current) return;
+  const sym = SYMPTOMS.find(x => x.id === current);
+  const r = rec(current);
+  const ng = [];
+  sym.steps.forEach((st, i) => { if(r.steps[i] === "ng") ng.push(st); });
+
+  let html = '<h2>解説動画をさがす</h2>';
+  if(ng.length){
+    html += '<p>「異常あり」を付けた ' + ng.length + ' 件です。調べたいものを押してください。</p>'
+      + ng.map(st => '<a class="yt" target="_blank" rel="noopener" href="'
+          + esc(ytURL(st.q || st.t)) + '">' + ICON_YT
+          + '<span>' + esc(st.t) + '</span></a>').join("");
+  }else{
+    html += '<p>項目に「異常あり」を付けると、その項目の解説動画がここに出ます。</p>'
+      + '<a class="yt sub" target="_blank" rel="noopener" href="'
+      + esc(ytURL(sym.yt)) + '">' + ICON_YT
+      + '<span>' + esc(sym.name) + ' ぜんぶで探す</span></a>';
+  }
+  box.innerHTML = html;
 }
 
 function onAct(e){
@@ -527,6 +595,7 @@ function onAct(e){
   const li = b.closest(".step");
   li.dataset.state = r.steps[i] || "";
   li.querySelectorAll(".act").forEach(x => x.setAttribute("aria-pressed", String(r.steps[i] === x.dataset.v)));
+  renderVideos();
   renderTiles();
 }
 
@@ -609,8 +678,7 @@ applySize();
   el.value = state.vehicle[k] || "";
   el.addEventListener("input", () => {
     state.vehicle[k] = el.value; save();
-    const a = document.getElementById("yt");
-    if(a && current) a.href = ytURL(SYMPTOMS.find(x => x.id === current));
+    if(k === "model") renderVideos();
   });
 });
 
